@@ -13,6 +13,7 @@ class Mulasan extends Model
 
     protected $fillable = [
         'user_id',
+        'penyewaan_id',
         'peralatan_id',
         'paket_id',
         'rating',

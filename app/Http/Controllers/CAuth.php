@@ -2,57 +2,82 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 
 class Cauth extends Controller
 {
-    /**
-     * Menampilkan Form Login (Dapat mendeteksi parameter ?role=customer atau ?role=admin)
-     */
-    public function index(Request $request)
+    public function index()
     {
-        $role = $request->query('role', 'customer');
-        return view('auth.login', compact('role'));
+        return view('auth.login');
     }
 
-    /**
-     * Proses Verifikasi Login
-     */
+    public function showRegister()
+    {
+        return view('auth.register');
+    }
+
+    public function register(Request $request)
+    {
+        $request->validate([
+            'username' => 'required|string|max:50|unique:users,username',
+            'email' => 'required|email|max:100|unique:users,email',
+            'password' => 'required|string|min:6|confirmed',
+        ], [
+            'username.unique' => 'Username sudah digunakan, silakan pilih yang lain.',
+            'email.unique' => 'Email sudah terdaftar.',
+            'password.confirmed' => 'Konfirmasi password tidak cocok.',
+            'password.min' => 'Password minimal 6 karakter.',
+        ]);
+
+        $user = User::create([
+            'name' => $request->username,
+            'username' => $request->username,
+            'email' => $request->email,
+            'password' => $request->password,
+            'level' => 'customer',
+        ]);
+
+        Auth::guard('web')->login($user);
+        $request->session()->regenerate();
+
+        return redirect()->intended('/')->with('success', 'Pendaftaran berhasil! Selamat datang di SipenCamp.');
+    }
+
     public function authenticate(Request $request)
     {
-        $credentials = $request->validate([
-            'username' => 'required|string',
+        $request->validate([
+            'login' => 'required|string',
             'password' => 'required|string',
         ]);
 
-        if (Auth::attempt($credentials)) {
-            $request->session()->regenerate();
+        $loginField = filter_var($request->login, FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
+        $user = User::where($loginField, $request->login)->first();
 
-            $user = Auth::user();
-
-            // Pengecekan Level/Role User setelah Login
-            if ($user->level === 'admin' || $user->role === 'admin') {
-                // Pengalihan langsung ke route/URL dashboard admin
-                return redirect('/dashboard')->with('success', 'Selamat datang di Panel Admin SIPENCAMP.');
+        if ($user && Hash::check($request->password, $user->password)) {
+            if ($user->level === 'admin') {
+                Auth::guard('admin')->login($user);
+                return redirect('/dashboard')->with('success', 'Selamat datang di Panel Admin SipenCamp.');
             }
 
-            // Pengalihan langsung ke halaman utama katalog/pelanggan
-            return redirect('/')->with('success', 'Berhasil login! Selamat berbelanja/menyewa.');
+            Auth::guard('web')->login($user);
+            return redirect('/')->with('success', 'Berhasil masuk! Selamat berbelanja.');
         }
-
         return back()->withErrors([
-            'username' => 'Username atau password yang Anda masukkan salah.',
-        ])->onlyInput('username');
+            'login' => 'Email/Username atau password yang Anda masukkan salah.',
+        ])->onlyInput('login');
     }
 
-    /**
-     * Logout User
-     */
     public function logout(Request $request)
     {
-        Auth::logout();
-        $request->session()->invalidate();
+        if (str_contains(url()->previous(), '/dashboard') || str_contains(url()->previous(), '/user') || str_contains(url()->previous(), '/peralatan') || str_contains(url()->previous(), '/paket') || str_contains(url()->previous(), '/kategori') || str_contains(url()->previous(), '/penyewaan') || str_contains(url()->previous(), '/pembayaran') || str_contains(url()->previous(), '/ulasan') || str_contains(url()->previous(), '/laporan')) {
+            Auth::guard('admin')->logout();
+        } else {
+            Auth::guard('web')->logout();
+        }
+
         $request->session()->regenerateToken();
 
         return redirect('/')->with('success', 'Anda telah berhasil keluar.');

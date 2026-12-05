@@ -4,10 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Mperalatan;
 use App\Models\Mpenyewaan;
-use App\Models\Mpembayaran;
 use App\Models\Mulasan;
-use App\Models\Mkategori;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class Cdashboard extends Controller
@@ -16,15 +13,28 @@ class Cdashboard extends Controller
     {
         // 1. KARTU RINGKASAN STATISTIK
         $totalPeralatan = Mperalatan::count();
-        
-        // Penyewaan Aktif (Status selain 'Selesai' atau 'Batal')
-        $penyewaanAktif = Mpenyewaan::whereIn('status', ['Menunggu Konfirmasi', 'Disetujui', 'Dipinjam'])->count();
-        
-        // Pendapatan Bulan Ini (Ubah 'status_pembayaran' menjadi 'status')
-        $pendapatanBulanIni = Mpembayaran::whereMonth('created_at', now()->month)
+
+        // Penyewaan Aktif (semua status berjalan selain dikembalikan, selesai, dibatalkan)
+        $penyewaanAktif = Mpenyewaan::whereIn('status', [
+            'pending',
+            'diproses',
+            'disetujui',
+            'siap_diambil',
+            'disewa',
+            'terlambat',
+        ])->count();
+
+        // Pendapatan Bulan Ini (termasuk denda jika ada)
+        $pendapatanBulanIni = Mpenyewaan::whereMonth('created_at', now()->month)
             ->whereYear('created_at', now()->year)
-            ->where('status', 'Lunas') // <-- DIUBAH DI SINI
-            ->sum('jumlah_bayar');
+            ->whereNotIn('status', ['dibatalkan'])
+            ->sum(DB::raw('total_biaya + COALESCE(denda, 0)'));
+
+        // Peringatan Stok Menipis (stok_tersedia <= 2)
+        $stokMenipis = Mperalatan::where('status', 'aktif')
+            ->where('stok_tersedia', '<=', 2)
+            ->orderBy('stok_tersedia', 'asc')
+            ->get(['id', 'kode_peralatan', 'nama_peralatan', 'stok_tersedia', 'stok']);
 
         // Rating Rata-rata dari tabel ulasan
         $ratingRataRata = round(Mulasan::avg('rating') ?? 0, 1);
@@ -38,11 +48,11 @@ class Cdashboard extends Controller
         // 3. DATA GRAFIK PENDAPATAN PER BULAN (12 Bulan Tahun Ini)
         $grafikPendapatan = [];
         for ($m = 1; $m <= 12; $m++) {
-            $total = Mpembayaran::whereMonth('created_at', $m)
+            $total = Mpenyewaan::whereMonth('created_at', $m)
                 ->whereYear('created_at', now()->year)
-                ->where('status', 'Lunas') // <-- DIUBAH DI SINI
-                ->sum('jumlah_bayar');
-            $grafikPendapatan[] = $total;
+                ->whereNotIn('status', ['dibatalkan'])
+                ->sum(DB::raw('total_biaya + COALESCE(denda, 0)'));
+            $grafikPendapatan[] = (int) $total;
         }
 
         // 4. DATA GRAFIK DONUT (Kategori Peralatan Paling Sering Disewa)
@@ -55,8 +65,24 @@ class Cdashboard extends Controller
             ->take(5)
             ->get();
 
-        $kategoriLabels = $kategoriDisewa->pluck('nama_kategori');
-        $kategoriData = $kategoriDisewa->pluck('total_disewa');
+        // Cadangan jika pesanan berupa Paket (peralatan_id null), tampilkan item terlaris dari nama_item
+        if ($kategoriDisewa->isEmpty()) {
+            $itemTerlaris = DB::table('penyewaan_detail')
+                ->select(
+                    DB::raw("COALESCE(nama_item, 'Paket Sewa') as label"),
+                    DB::raw('SUM(jumlah) as total_disewa')
+                )
+                ->groupBy('label')
+                ->orderByDesc('total_disewa')
+                ->take(5)
+                ->get();
+
+            $kategoriLabels = $itemTerlaris->pluck('label');
+            $kategoriData = $itemTerlaris->pluck('total_disewa');
+        } else {
+            $kategoriLabels = $kategoriDisewa->pluck('nama_kategori');
+            $kategoriData = $kategoriDisewa->pluck('total_disewa');
+        }
 
         return view('admin.dashboard', compact(
             'totalPeralatan',

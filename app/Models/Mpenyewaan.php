@@ -5,7 +5,6 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-
 class Mpenyewaan extends Model
 {
     use HasFactory;
@@ -24,15 +23,13 @@ class Mpenyewaan extends Model
         'catatan',
     ];
 
-    // Relasi ke User / Penyewa
     public function user()
     {
         return $this->belongsTo(User::class, 'user_id');
     }
 
-    // Relasi ke Detail Penyewaan
-    // public function details()
-    // {
-    //     return $this->hasMany(MpenyewaanDetail::class, 'penyewaan_id');
-    // }
+    public function details()
+    {
+        return $this->hasMany(MpenyewaanDetail::class, 'penyewaan_id');
+    }
 }

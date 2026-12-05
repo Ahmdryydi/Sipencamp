@@ -15,6 +15,7 @@
 
     <!-- Main Wrapper Alpine.js -->
     <div x-data="{ 
+        searchQuery: '',
         openCreate: false, 
         openEdit: false, 
         openDetail: false,
@@ -59,8 +60,8 @@
                 <!-- Search bar -->
                 <div class="table-search-box">
                     <i class="bi bi-search table-search-icon"></i>
-                    <input type="text" class="table-search-input pl-9 pr-4 py-2 border rounded-lg"
-                        placeholder="Cari Peralatan...">
+                    <input type="text" x-model="searchQuery" class="table-search-input pl-9 pr-4 py-2 border rounded-lg"
+                        placeholder="Cari Kode, Nama Peralatan, atau Kategori...">
                 </div>
                 <!-- Action buttons / Filter options -->
                 <div class="table-filter-group">
@@ -70,10 +71,7 @@
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                         </svg>
-                    </button>
-                    <button class="btn-table-action px-3 py-2 border rounded-lg flex items-center gap-1"
-                        type="button">
-                        <i class="bi bi-file-earmark-arrow-down"></i> Export
+                        <span>Tambah Alat</span>
                     </button>
                 </div>
             </div>
@@ -96,7 +94,10 @@
                     </thead>
                     <tbody class="divide-y divide-gray-200">
                         @forelse ($peralatan as $index => $item)
-                            <tr>
+                            @php
+                                $searchKey = strtolower($item->kode_peralatan . ' ' . $item->nama_peralatan . ' ' . ($item->kategori->nama_kategori ?? ''));
+                            @endphp
+                            <tr x-show="searchQuery === '' || '{{ addslashes($searchKey) }}'.includes(searchQuery.toLowerCase())">
                                 <!-- Nomor Urut -->
                                 <td class="text-center">{{ $index + 1 }}</td>
 
@@ -106,16 +107,21 @@
                                 <!-- Informasi Peralatan (Foto, Nama, & Deskripsi) -->
                                 <td>
                                     <div class="table-user-cell flex items-center gap-3">
-                                        @if($item->foto)
-                                            <img src="{{ asset('storage/' . $item->foto) }}" alt="{{ $item->nama_peralatan }}"
-                                                class="w-10 h-10 object-cover rounded-lg border"
-                                                onerror="this.src='assets/images/avatar.png'">
-                                        @else
-                                            <div
-                                                class="w-10 h-10 rounded-lg bg-gray-100 border flex items-center justify-center text-gray-400 text-xs">
-                                                No Pic
-                                            </div>
-                                        @endif
+                                        @php
+                                            $fotoUrl = $item->foto
+                                                ? (str_starts_with($item->foto, 'hopewell/') ? asset($item->foto) : asset('storage/' . $item->foto))
+                                                : null;
+                                        @endphp
+                                            @if($fotoUrl)
+                                                <img src="{{ $fotoUrl }}" alt="{{ $item->nama_peralatan }}"
+                                                    class="w-10 h-10 object-cover rounded-lg border"
+                                                    onerror="this.src='{{ asset('hopewell/assets/images/sipencamp.png') }}'">
+                                            @else
+                                                <div
+                                                    class="w-10 h-10 rounded-lg bg-gray-100 border flex items-center justify-center text-gray-400 text-xs">
+                                                    No Pic
+                                                </div>
+                                            @endif
                                         <div>
                                             <div class="font-semibold text-gray-800">{{ $item->nama_peralatan }}</div>
                                             <div class="text-xs text-gray-500 truncate" style="max-width: 200px;">
@@ -187,7 +193,7 @@
                                                         detailKondisi = '{{ $item->kondisi }}';
                                                         detailStatus = '{{ $item->status }}';
                                                         detailDeskripsi = '{{ addslashes($item->deskripsi ?? '-') }}';
-                                                        detailFoto = '{{ $item->foto ? asset('storage/' . $item->foto) : null }}';
+                                                        detailFoto = '{{ $fotoUrl ?? '' }}';
                                                     ">
                                             <i class="bi bi-eye text-lg"></i>
                                         </button>
@@ -234,21 +240,9 @@
                 </table>
             </div>
 
-            <!-- Footer Controls / Pagination -->
+            <!-- Footer Info -->
             <div class="table-footer-control flex justify-between items-center p-4 border-t">
-                <span class="table-pagination-info text-gray-500">Showing 1 to 10 of 50 entries</span>
-                <nav aria-label="Page navigation">
-                    <ul class="pagination mb-0 flex gap-1">
-                        <li class="page-item disabled"><a class="page-link border-0 px-3 py-1 rounded" href="#"><i
-                                    class="bi bi-chevron-left"></i></a></li>
-                        <li class="page-item active"><a
-                                class="page-link border-0 px-3 py-1 rounded bg-emerald-600 text-white" href="#">1</a></li>
-                        <li class="page-item"><a class="page-link border-0 px-3 py-1 rounded" href="#">2</a></li>
-                        <li class="page-item"><a class="page-link border-0 px-3 py-1 rounded" href="#">3</a></li>
-                        <li class="page-item"><a class="page-link border-0 px-3 py-1 rounded" href="#"><i
-                                    class="bi bi-chevron-right"></i></a></li>
-                    </ul>
-                </nav>
+                <span class="table-pagination-info text-gray-500 text-xs">Total {{ $peralatan->count() }} peralatan terdaftar</span>
             </div>
         </div>
 

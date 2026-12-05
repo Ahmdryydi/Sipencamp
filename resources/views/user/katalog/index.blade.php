@@ -1,292 +1,459 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SIPENCAMP - Katalog Penyewaan Alat Camping</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Alpine.js untuk Dropdown Pilihan Login -->
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-</head>
-<body class="bg-gray-50 text-gray-800 antialiased">
+@extends('layouts.frontend')
 
-    <!-- Header / Navbar Topbar -->
-    <nav class="bg-white border-b border-gray-100 px-6 py-4 sticky top-0 z-50 flex items-center justify-between shadow-sm">
-        <div class="flex items-center gap-8">
-            <!-- Logo Brand -->
-            <a href="{{ route('katalog.index') }}" class="flex items-center gap-2 font-bold text-xl text-emerald-950">
-                <span class="text-emerald-500 text-2xl">✳</span> SIPENCAMP
-            </a>
+@section('content')
 
-            <!-- Kolom Pencarian -->
-            <form action="{{ route('katalog.index') }}" method="GET" class="relative w-80 hidden md:block">
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari tenda, carrier, kompor..."
-                       class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2 text-sm pl-10 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
-                <svg class="w-4 h-4 text-gray-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-                </svg>
-            </form>
-        </div>
+    <!-- ============================================
+                                            HERO SECTION & FLOATING BOOKING BAR
+                                        ============================================ -->
+    <section class="position-relative text-white d-flex align-items-center"
+        style="min-height: 490px; background: linear-gradient(rgba(15, 35, 30, 0.72), rgba(15, 35, 30, 0.85)), url('https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat; padding-top: 50px; padding-bottom: 90px;">
+        <div class="container" style="max-width: 1260px;" data-aos="fade-up">
+            <div class="col-lg-8">
+                <p class="text-success fw-bold mb-2" style="font-size: 0.82rem;">Siap Menjelajah, Tanpa Ribet.</p>
+                <h1 class="fw-bold mb-3 text-white" style="font-size: clamp(2rem, 3.5vw, 2.75rem); line-height: 1.2;">Sewa
+                    Gear Outdoor<br>Kini Lebih Mudah!</h1>
 
-        <!-- Tombol Aksi Kanan / Pilihan Login -->
-        <div class="flex items-center gap-4">
-
-            @auth
-                <!-- Jika User Sudah Login -->
-                <div class="flex items-center gap-3 border-l pl-4 border-gray-200">
-                    <div class="text-right hidden sm:block">
-                        <p class="text-xs text-gray-400">Selamat datang,</p>
-                        <p class="text-sm font-semibold text-gray-700">{{ Auth::user()->name }}</p>
-                    </div>
-
-                    @if(Auth::user()->level === 'admin')
-                        <a href="{{ route('dashboard') }}" class="bg-emerald-800 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-emerald-900 transition flex items-center gap-1">
-                            Panel Admin
-                        </a>
-                    @else
-                        <a href="#" class="bg-emerald-800 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-emerald-900 transition">
-                            Sewa Saya
-                        </a>
-                    @endif
+                <div class="d-flex flex-wrap gap-4 text-light" style="font-size: 0.8rem;">
+                    <span><i class="bi bi-check-circle-fill text-success me-2"></i>Stok Terawat & Higienis</span>
+                    <span><i class="bi bi-check-circle-fill text-success me-2"></i>Praktis & Cepat</span>
+                    <span><i class="bi bi-check-circle-fill text-success me-2"></i>Area Banjarbaru & Sekitarnya</span>
                 </div>
-            @else
-                <!-- Dropdown Pilihan Login jika Belum Login -->
-                <div class="relative" x-data="{ open: false }">
-                    <button @click="open = !open"
-                            class="bg-emerald-800 hover:bg-emerald-900 text-white px-5 py-2.5 rounded-xl text-sm font-medium transition flex items-center gap-2 shadow-sm">
-                        <span>Masuk / Login</span>
-                        <svg class="w-4 h-4 transition-transform" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                        </svg>
-                    </button>
-
-                    <!-- Menu Dropdown -->
-                    <div x-show="open"
-                         @click.away="open = false"
-                         x-transition
-                         class="absolute right-0 mt-2 w-56 bg-white border border-gray-100 rounded-2xl shadow-xl py-2 z-50">
-
-                        <div class="px-4 py-2 border-b border-gray-100">
-                            <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Masuk Sebagai</p>
-                        </div>
-
-                        <!-- Opsi 1: Penyewa / User -->
-                        <a href="{{ route('login') }}?role=customer"
-                           class="flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-900 transition">
-                            <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-xs">
-                                ⛺
-                            </div>
-                            <div>
-                                <p class="font-semibold text-gray-800">Penyewa / User</p>
-                                <p class="text-[11px] text-gray-400">Untuk sewa alat camping</p>
-                            </div>
-                        </a>
-
-                        <!-- Opsi 2: Administrator -->
-                        <a href="{{ route('login') }}?role=admin"
-                           class="flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-900 transition">
-                            <div class="w-8 h-8 rounded-lg bg-gray-100 text-gray-800 flex items-center justify-center font-bold text-xs">
-                                🛠️
-                            </div>
-                            <div>
-                                <p class="font-semibold text-gray-800">Administrator</p>
-                                <p class="text-[11px] text-gray-400">Kelola toko & transaksi</p>
-                            </div>
-                        </a>
-                    </div>
-                </div>
-            @endauth
-
-        </div>
-    </nav>
-
-    <!-- Content Area (Katalog Olshop) -->
-    <main class="max-w-7xl mx-auto px-6 py-8">
-
-        <!-- Banner Promosi -->
-        <div class="mb-8 bg-gradient-to-r from-emerald-900 to-emerald-700 rounded-3xl p-6 sm:p-8 text-white shadow-md relative overflow-hidden">
-            <div class="relative z-10 max-w-xl">
-                <span class="bg-emerald-600/60 text-emerald-100 text-xs font-semibold px-3 py-1 rounded-full border border-emerald-400/30">Penyewaan Alat Outdoor Terbaik</span>
-                <h1 class="text-2xl sm:text-3xl font-extrabold mt-3 mb-2">Sewa Peralatan Camping Mudah & Lengkap</h1>
-                <p class="text-emerald-100 text-xs sm:text-sm">Pilih peralatan atau paket sewa hemat untuk petualangan camping Anda berikutnya.</p>
             </div>
         </div>
+    </section>
 
-        <!-- Filter Cepat Kategori -->
-        <div class="flex items-center justify-between mb-8 overflow-x-auto pb-2">
-            <div class="flex gap-2">
-                <a href="{{ route('katalog.index') }}"
-                   class="px-5 py-2.5 rounded-xl font-medium text-sm whitespace-nowrap {{ !request('kategori_id') ? 'bg-emerald-900 text-white' : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50' }}">
-                   Semua Peralatan
-                </a>
-                @foreach($kategoriList as $kat)
-                    <a href="{{ route('katalog.index', ['kategori_id' => $kat->id]) }}"
-                       class="px-5 py-2.5 rounded-xl font-medium text-sm whitespace-nowrap {{ request('kategori_id') == $kat->id ? 'bg-emerald-900 text-white' : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50' }}">
-                       {{ $kat->nama_kategori }}
-                    </a>
+    <!-- FLOATING BOOKING BAR (LEBIH RAMPING & IKON CARI SAJA) -->
+    <div class="container position-relative" style="margin-top: -48px; z-index: 10; max-width: 960px;" data-aos="fade-up">
+        <form action="#causes" method="GET" class="bg-white p-3 p-md-4 rounded-4 shadow-lg border">
+            <div class="row g-2 g-md-3 align-items-end">
+                <!-- 1. Tanggal Ambil -->
+                <div class="col-md-3">
+                    <label class="form-label text-muted fw-semibold mb-1" style="font-size: 0.75rem;">Tgl Ambil</label>
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text bg-light border-end-0 py-2"><i
+                                class="bi bi-calendar-event text-success"></i></span>
+                        <input type="date" id="tglAmbil" name="tgl_ambil"
+                            class="form-control bg-light border-start-0 fw-semibold py-2" style="font-size: 0.8rem;"
+                            value="{{ date('Y-m-d') }}" min="{{ date('Y-m-d') }}" required>
+                    </div>
+                </div>
+
+                <!-- 2. Durasi Sewa -->
+                <div class="col-md-2">
+                    <label class="form-label text-muted fw-semibold mb-1" style="font-size: 0.75rem;">Durasi</label>
+                    <select id="durasiSewa" name="durasi" class="form-select form-select-sm bg-light fw-semibold py-2"
+                        style="font-size: 0.8rem;">
+                        @for ($d = 1; $d <= 14; $d++)
+                            <option value="{{ $d }}" {{ $d == 2 ? 'selected' : '' }}>{{ $d }} Hari</option>
+                        @endfor
+                    </select>
+                </div>
+
+                <!-- 3. Maks. Pengembalian (Otomatis) -->
+                <div class="col-md-3">
+                    <label class="form-label text-muted fw-semibold mb-1" style="font-size: 0.75rem;">Maks.
+                        Pengembalian</label>
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text bg-light border-end-0 py-2"><i
+                                class="bi bi-calendar-check text-success"></i></span>
+                        <input type="text" id="tglKembaliTeks"
+                            class="form-control bg-light border-start-0 fw-semibold text-dark py-2"
+                            style="font-size: 0.8rem;" readonly>
+                        <input type="hidden" id="tglKembaliVal" name="tgl_kembali">
+                    </div>
+                </div>
+
+                <!-- 4. Cari Barang + Ikon Kaca Pembesar Saja -->
+                <div class="col-md-4">
+                    <label class="form-label text-muted fw-semibold mb-1" style="font-size: 0.75rem;">Cari Peralatan</label>
+                    <div class="input-group input-group-sm">
+                        <input type="text" name="search" class="form-control bg-light py-2 ps-3" style="font-size: 0.8rem;"
+                            placeholder="Tenda, carrier, kompor...">
+                        <a href="#causes" class="btn btn-success px-3 py-2 d-flex align-items-center justify-content-center"
+                            title="Cari Peralatan">
+                            <i class="bi bi-search" style="font-size: 0.85rem;"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const inputAmbil = document.getElementById('tglAmbil');
+            const selectDurasi = document.getElementById('durasiSewa');
+            const outputTeks = document.getElementById('tglKembaliTeks');
+            const outputVal = document.getElementById('tglKembaliVal');
+
+            function updatePengembalian() {
+                if (!inputAmbil.value) return;
+
+                // Pecah YYYY-MM-DD secara lokal agar tidak meleset karena zona waktu
+                const [tahun, bulan, hari] = inputAmbil.value.split('-').map(Number);
+                const durasi = parseInt(selectDurasi.value, 10) || 1;
+
+                const tglKembali = new Date(tahun, bulan - 1, hari + durasi);
+
+                // Format tampilan Bahasa Indonesia (contoh: Kam, 03 Des 2026)
+                const opsi = { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' };
+                outputTeks.value = tglKembali.toLocaleDateString('id-ID', opsi);
+
+                // Simpan format YYYY-MM-DD untuk dikirim ke sistem/keranjang
+                const y = tglKembali.getFullYear();
+                const m = String(tglKembali.getMonth() + 1).padStart(2, '0');
+                const d = String(tglKembali.getDate()).padStart(2, '0');
+                outputVal.value = `${y}-${m}-${d}`;
+            }
+
+            // Dengarkan perubahan langsung saat tanggal atau durasi diganti
+            inputAmbil.addEventListener('input', updatePengembalian);
+            inputAmbil.addEventListener('change', updatePengembalian);
+            selectDurasi.addEventListener('change', updatePengembalian);
+
+            // Jalankan otomatis saat halaman pertama kali dibuka
+            updatePengembalian();
+        });
+    </script>
+
+    <!-- ============================================
+                                             PILIHAN BRAND BERJALAN
+                                        ============================================ -->
+    <section id="brand" class="py-5 mt-3">
+        <div class="container" style="max-width: 1260px;" data-aos="fade-up">
+            <h4 class="fw-bold text-dark mb-1" style="font-size: 1.35rem;">Pilihan Brand</h4>
+            <p class="text-muted mb-4" style="font-size: 0.85rem;">Dipilih dari merek terbaik untuk pengalaman petualangan
+                terbaik.</p>
+
+            @php
+                // Sesuaikan 'img' dengan nama file logo yang Anda simpan di folder brands/
+                $brands = [
+                    ['nama' => 'Consina', 'img' => 'consina.png'],
+                    ['nama' => 'Arei Outdoor', 'img' => 'arei.png'],
+                    ['nama' => 'Eiger', 'img' => 'eiger.png'],
+                    ['nama' => 'Great Outdoor', 'img' => 'great-outdoor.png'],
+                    ['nama' => 'Quechua', 'img' => 'quechua.png'],
+                    ['nama' => 'The North Face', 'img' => 'tnf.png'],
+                    ['nama' => 'Dhaulagiri', 'img' => 'dhaulagiri.png'],
+                    ['nama' => 'Speeds', 'img' => 'speeds.png'],
+                ];
+            @endphp
+
+            <div class="brand-marquee-wrap py-2">
+                <div class="brand-marquee-track">
+                    @for ($loopIdx = 0; $loopIdx < 2; $loopIdx++)
+                        @foreach ($brands as $brand)
+                            <div
+                                class="brand-card d-inline-flex align-items-center justify-content-center bg-white border rounded-4 shadow-sm mx-2 p-2">
+                                <img src="{{ asset('hopewell/assets/images/brands/' . $brand['img']) }}" alt="{{ $brand['nama'] }}"
+                                    title="{{ $brand['nama'] }}"
+                                    style="max-width: 175px; max-height: 85px; width: auto; height: auto; object-fit: contain;"
+                                    onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+                                <span class="fw-bolder text-secondary"
+                                    style="display: none; font-size: 0.85rem; letter-spacing: 1.2px;">
+                                    {{ strtoupper($brand['nama']) }}
+                                </span>
+                            </div>
+                        @endforeach
+                    @endfor
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <style>
+        .brand-marquee-wrap {
+            width: 100%;
+            overflow: hidden;
+            white-space: nowrap;
+            position: relative;
+        }
+
+        .brand-marquee-track {
+            display: inline-flex;
+            align-items: center;
+            animation: brandScroll 22s linear infinite;
+        }
+
+        .brand-marquee-track:hover {
+            animation-play-state: paused;
+        }
+
+        .brand-card {
+            width: 210px;
+            height: 105px;
+            flex-shrink: 0;
+            vertical-align: middle;
+            transition: transform 0.25s ease, border-color 0.25s ease;
+        }
+
+        .brand-card:hover {
+            transform: translateY(-3px);
+            border-color: #10b981 !important;
+        }
+
+        @keyframes brandScroll {
+            0% {
+                transform: translateX(0);
+            }
+
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+    </style>
+
+    <!-- ============================================
+                             KATALOG PENYEWAAN (SATUAN & PAKET)
+                        ============================================ -->
+    <section class="section-pad bg-white" id="causes">
+        <div class="container" style="max-width: 1260px;">
+
+            <!-- HEADER KATALOG -->
+            <div class="text-center mx-auto mb-5" style="max-width:640px;" data-aos="fade-up">
+                <span class="eyebrow text-success bg-success-subtle"><i class="bi bi-bag-check-fill"></i> Katalog
+                    Sewa</span>
+                <h2 class="section-title mt-3" style="font-size:clamp(1.8rem,3.2vw,2.5rem);">Daftar Peralatan & Paket</h2>
+                <p class="section-sub mx-auto mt-2">Pilih alat satuan sesuai kebutuhan, atau ambil Paket Hemat agar lebih
+                    praktis dan murah!</p>
+            </div>
+
+            <!-- ========================================
+                     BAGIAN 1: PAKET HEMAT CAMPING (DINAMIS DARI DB)
+                     ======================================== -->
+            <h4 class="fw-bold mb-4 text-dark" data-aos="fade-right">
+                <i class="bi bi-box2-heart text-dark me-2"></i> Paket Hemat
+            </h4>
+
+            <div class="row g-4 mb-5">
+                @foreach ($pakets as $idx => $pkt)
+                    <div class="col-md-6 col-lg-3" data-aos="fade-up" data-aos-delay="{{ $idx * 100 }}">
+                        <div class="cause-card bg-white border rounded-4 shadow-sm h-100 overflow-hidden d-flex flex-column">
+                            <div class="p-3 text-center fw-bold text-dark border-bottom text-uppercase"
+                                style="background-color: #f8fafc; font-size: 0.92rem; letter-spacing: 0.5px;">
+                                {{ \Illuminate\Support\Str::before($pkt->nama_paket, ' (') }}
+                            </div>
+                            <div class="cause-body p-4 d-flex flex-column flex-grow-1">
+                                <ul class="list-unstyled mb-4 text-muted small">
+                                    @if ($pkt->items->count() > 0)
+                                        @foreach ($pkt->items as $it)
+                                            <li class="mb-2">&bull; {{ $it->jumlah }}x {{ $it->nama_peralatan }}</li>
+                                        @endforeach
+                                    @else
+                                        @foreach (explode(',', $pkt->deskripsi ?? '') as $baris)
+                                            @if (trim($baris) !== '')
+                                                <li class="mb-2">&bull; {{ trim($baris) }}</li>
+                                            @endif
+                                        @endforeach
+                                    @endif
+                                </ul>
+                                <div class="d-flex justify-content-between align-items-center pt-3 border-top mt-auto">
+                                    <span class="fw-bold text-dark fs-5 mb-0">Rp
+                                        {{ number_format($pkt->harga_paket, 0, ',', '.') }}</span>
+                                    <form action="{{ route('cart.add') }}" method="POST" class="m-0">
+                                        @csrf
+                                        <input type="hidden" name="id" value="paket_{{ $pkt->id }}">
+                                        <input type="hidden" name="paket_id" value="{{ $pkt->id }}">
+                                        <input type="hidden" name="name" value="{{ $pkt->nama_paket }}">
+                                        <input type="hidden" name="price" value="{{ $pkt->harga_paket }}">
+                                        <button type="submit"
+                                            class="btn btn-dark rounded-circle d-flex align-items-center justify-content-center shadow-sm"
+                                            style="width: 36px; height: 36px;" title="Tambah ke Keranjang">
+                                            <i class="bi bi-plus-lg"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 @endforeach
             </div>
-        </div>
 
-        <!-- ========================================== -->
-        <!-- SECTION REKOMENDASI AI (DARI MODEL/DATABASE) -->
-        <!-- ========================================== -->
-        @if(!request('kategori_id') && !request('search'))
-            <div class="mb-10 bg-emerald-50/70 border border-emerald-200/80 rounded-3xl p-6 sm:p-7 relative overflow-hidden shadow-sm">
-
-                <!-- Badge Header AI -->
-                <div class="flex items-center justify-between mb-6">
-                    <div class="flex items-center gap-2.5">
-                        <div class="w-9 h-9 rounded-xl bg-emerald-800 text-white flex items-center justify-center font-bold text-base shadow-sm">
-                            ✨
-                        </div>
+            <!-- ============================================
+                     PILIHAN TERBAIK MINGGU INI (DINAMIS DARI DB)
+                     ============================================ -->
+            <section id="terbaik" class="py-5 bg-white">
+                <div class="container" style="max-width: 1260px;" data-aos="fade-up">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
                         <div>
-                            <h2 class="text-lg font-extrabold text-emerald-950">Rekomendasi AI SIPENCAMP</h2>
-                            <p class="text-xs text-emerald-700">Pilihan paket camping populer dan terbaik berdasarkan preferensi pengguna.</p>
+                            <h4 class="fw-bold text-dark mb-1" style="font-size: 1.35rem;">Pilihan Terbaik Minggu Ini!</h4>
+                            <p class="text-muted mb-0" style="font-size: 0.85rem;">Gear pilihan pendaki, siap temani
+                                petualanganmu.</p>
                         </div>
-                    </div>
-                    <span class="hidden sm:inline-block bg-emerald-200/60 text-emerald-900 text-xs font-bold px-3 py-1 rounded-full border border-emerald-300">
-                        AI Powered
-                    </span>
-                </div>
-
-                <!-- Cards Rekomendasi AI -->
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    @if($rekomendasiAI && $rekomendasiAI->count() > 0)
-                        @foreach($rekomendasiAI as $rek)
-                            @if($rek->paket)
-                                <div class="bg-white border border-emerald-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between">
-                                    <div>
-                                        <div class="relative w-full h-40 bg-gray-100 rounded-xl mb-3 overflow-hidden">
-                                            <img src="{{ $rek->paket->foto ? asset('storage/'.$rek->paket->foto) : 'https://via.placeholder.com/300?text=Rekomendasi+AI' }}" class="w-full h-full object-cover">
-                                            <span class="absolute top-2 left-2 bg-emerald-800 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg flex items-center gap-1 shadow">
-                                                ✨ Rekomendasi AI
-                                            </span>
-                                        </div>
-                                        <h3 class="font-bold text-gray-800 text-base mb-1">{{ $rek->paket->nama_paket }}</h3>
-                                        <p class="text-gray-500 text-xs mb-3 line-clamp-2">{{ $rek->paket->deskripsi ?? 'Paket rekomendasi AI sesuai kebutuhan camping Anda.' }}</p>
-                                    </div>
-
-                                    <div class="flex items-center justify-between pt-3 border-t border-gray-100 mt-2">
-                                        <div>
-                                            <span class="text-[10px] text-gray-400 uppercase tracking-wider block">Harga Sewa</span>
-                                            <span class="text-emerald-700 font-bold text-base">Rp {{ number_format($rek->paket->harga_paket, 0, ',', '.') }} <span class="text-xs text-gray-400 font-normal">/hari</span></span>
-                                        </div>
-                                        <a href="{{ route('katalog.detail_paket', $rek->paket->id) }}" class="bg-emerald-800 hover:bg-emerald-900 text-white px-4 py-2 rounded-xl text-sm font-semibold transition">
-                                            Sewa Paket
-                                        </a>
-                                    </div>
-                                </div>
-                            @endif
-                        @endforeach
-                    @else
-                        <!-- Tampilan Default Jika Belum Login / Belum Ada Data Rekomendasi Khusus -->
-                        @foreach($pakets->take(3) as $pkt)
-                            <div class="bg-white border border-emerald-100 rounded-2xl p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between">
-                                <div>
-                                    <div class="relative w-full h-40 bg-gray-100 rounded-xl mb-3 overflow-hidden">
-                                        <img src="{{ $pkt->foto ? asset('storage/'.$pkt->foto) : 'https://via.placeholder.com/300?text=Rekomendasi+AI' }}" class="w-full h-full object-cover">
-                                        <span class="absolute top-2 left-2 bg-emerald-800 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg flex items-center gap-1 shadow">
-                                            ✨ Rekomendasi AI
-                                        </span>
-                                    </div>
-                                    <h3 class="font-bold text-gray-800 text-base mb-1">{{ $pkt->nama_paket }}</h3>
-                                    <p class="text-gray-500 text-xs mb-3 line-clamp-2">{{ $pkt->deskripsi ?? 'Paket sewa rekomendasi terfavorit minggu ini.' }}</p>
-                                </div>
-
-                                <div class="flex items-center justify-between pt-3 border-t border-gray-100 mt-2">
-                                    <div>
-                                        <span class="text-[10px] text-gray-400 uppercase tracking-wider block">Harga Sewa</span>
-                                        <span class="text-emerald-700 font-bold text-base">Rp {{ number_format($pkt->harga_paket, 0, ',', '.') }} <span class="text-xs text-gray-400 font-normal">/hari</span></span>
-                                    </div>
-                                    <a href="{{ route('katalog.detail_paket', $pkt->id) }}" class="bg-emerald-800 hover:bg-emerald-900 text-white px-4 py-2 rounded-xl text-sm font-semibold transition">
-                                        Sewa Paket
-                                    </a>
-                                </div>
-                            </div>
-                        @endforeach
-                    @endif
-                </div>
-
-            </div>
-        @endif
-
-        <!-- Section 2: Paket Sewa Camping -->
-        @if($pakets->count() > 0 && !request('kategori_id'))
-            <div class="mb-10">
-                <h2 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
-                    📦 Paket Hemat Camping
-                </h2>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    @foreach($pakets as $paket)
-                        <div class="bg-white border border-gray-100 rounded-2xl p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between">
-                            <div>
-                                <div class="relative w-full h-44 bg-gray-100 rounded-xl mb-3 overflow-hidden">
-                                    <img src="{{ $paket->foto ? asset('storage/'.$paket->foto) : 'https://via.placeholder.com/300?text=Paket+Sewa' }}" class="w-full h-full object-cover">
-                                    <span class="absolute top-2 left-2 bg-emerald-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg">Paket Hemat</span>
-                                </div>
-                                <h3 class="font-bold text-gray-800 text-base mb-1">{{ $paket->nama_paket }}</h3>
-                                <p class="text-gray-500 text-xs mb-4 line-clamp-2">{{ $paket->deskripsi ?? 'Paket perlengkapan camping siap pakai.' }}</p>
-                            </div>
-
-                            <div class="flex items-center justify-between pt-3 border-t border-gray-100 mt-2">
-                                <div>
-                                    <span class="text-[10px] text-gray-400 uppercase tracking-wider block">Harga Sewa</span>
-                                    <span class="text-emerald-700 font-bold text-base">Rp {{ number_format($paket->harga_paket, 0, ',', '.') }} <span class="text-xs text-gray-400 font-normal">/hari</span></span>
-                                </div>
-                                <a href="{{ route('katalog.detail_paket', $paket->id) }}" class="bg-emerald-800 hover:bg-emerald-900 text-white px-4 py-2 rounded-xl text-sm font-medium transition">
-                                    Detail Paket
-                                </a>
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
-            </div>
-        @endif
-
-        <!-- Section 3: Katalog Peralatan Satuan / Eceran -->
-        <h2 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
-            ⛺ Peralatan Satuan / Eceran
-        </h2>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            @forelse($peralatan as $item)
-                <div class="bg-white border border-gray-100 rounded-2xl p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between">
-                    <div>
-                        <div class="relative w-full h-44 bg-gray-100 rounded-xl mb-3 overflow-hidden">
-                            <img src="{{ $item->foto ? asset('storage/'.$item->foto) : 'https://via.placeholder.com/300?text=Peralatan' }}" class="w-full h-full object-cover">
-                            <span class="absolute top-2 left-2 bg-white/90 backdrop-blur-md text-gray-700 text-xs font-medium px-2 py-0.5 rounded-md">
-                                {{ $item->kategori->nama_kategori ?? 'Umum' }}
-                            </span>
-                        </div>
-
-                        <h3 class="font-bold text-gray-800 text-base mb-1">{{ $item->nama_peralatan }}</h3>
-                        <p class="text-gray-500 text-xs mb-4 line-clamp-2">{{ $item->deskripsi ?? 'Peralatan terawat dan siap pakai.' }}</p>
-                    </div>
-
-                    <div class="flex items-center justify-between pt-3 border-t border-gray-100 mt-2">
-                        <div>
-                            <span class="text-[10px] text-gray-400 uppercase tracking-wider block">Harga Sewa</span>
-                            <span class="text-emerald-700 font-bold text-base">Rp {{ number_format($item->harga_per_hari ?? 0, 0, ',', '.') }} <span class="text-xs text-gray-400 font-normal">/hari</span></span>
-                        </div>
-                        <a href="{{ route('katalog.detail_alat', $item->id) }}" class="bg-emerald-800 hover:bg-emerald-900 text-white px-3 py-2 rounded-xl text-sm transition">
-                            + Sewa
+                        <a href="{{ route('katalog.products') }}"
+                            class="btn btn-dark rounded-3 px-4 py-2 fw-semibold shadow-sm" style="font-size: 0.85rem;">
+                            Lihat Lainnya &rarr;
                         </a>
                     </div>
+
+                    <div class="row row-cols-2 row-cols-md-4 g-4">
+                        @foreach ($pilihanTerbaik as $item)
+                            @php
+                                $fotoItem = $item->foto
+                                    ? (str_starts_with($item->foto, 'hopewell/') ? asset($item->foto) : asset('storage/' . $item->foto))
+                                    : asset('hopewell/assets/images/tendaki-borneo-4.jpg');
+                            @endphp
+                            <div class="col">
+                                <div class="card h-100 border shadow-sm rounded-4 p-3 bg-white">
+                                    <div class="rounded-3 mb-3 d-flex align-items-center justify-content-center"
+                                        style="height: 185px;">
+                                        <img src="{{ $fotoItem }}" alt="{{ $item->nama_peralatan }}" class="img-fluid"
+                                            style="max-height: 170px; object-fit: contain;">
+                                    </div>
+                                    <div class="card-body p-2 d-flex flex-column text-start">
+                                        <h6 class="fw-bold text-dark mb-1" style="font-size: 0.92rem;">
+                                            {{ $item->nama_peralatan }}</h6>
+                                        <p class="text-muted mb-3" style="font-size: 0.78rem;">{{ $item->deskripsi }}</p>
+
+                                        <div class="d-flex justify-content-between align-items-center pt-2 border-top mt-auto">
+                                            <span class="fw-bold text-dark fs-6 mb-0">Rp
+                                                {{ number_format($item->harga_sewa_harian, 0, ',', '.') }}</span>
+                                            <form action="{{ route('cart.add') }}" method="POST" class="m-0">
+                                                @csrf
+                                                <input type="hidden" name="id" value="alat_{{ $item->id }}">
+                                                <input type="hidden" name="peralatan_id" value="{{ $item->id }}">
+                                                <input type="hidden" name="name" value="{{ $item->nama_peralatan }}">
+                                                <input type="hidden" name="price" value="{{ $item->harga_sewa_harian }}">
+                                                <button type="submit"
+                                                    class="btn btn-dark rounded-circle d-flex align-items-center justify-content-center shadow-sm"
+                                                    style="width: 34px; height: 34px;" title="Tambah ke Keranjang">
+                                                    <i class="bi bi-plus-lg" style="font-size: 0.85rem;"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
                 </div>
-            @empty
-                <div class="col-span-full text-center py-12 bg-white rounded-2xl border border-dashed border-gray-200">
-                    <p class="text-gray-400 text-sm">Tidak ada peralatan yang ditemukan.</p>
+            </section>
+
+            <!-- ============================================
+                 TESTIMONI PELANGGAN (FULL-WIDTH + EFEK FADE SAMPING)
+            ============================================ -->
+            <section id="testimoni" class="py-5 bg-white overflow-hidden">
+                <!-- Header Tengah -->
+                <div class="container text-center mb-5" data-aos="fade-up">
+                    <span class="badge bg-light text-dark border rounded-pill px-3 py-2 fw-semibold mb-2"
+                        style="font-size: 0.78rem;">
+                        Testimoni
+                    </span>
+                    <h2 class="fw-bold text-dark mb-0" style="font-size: 2rem;">Apa kata mereka?</h2>
                 </div>
-            @endforelse
-        </div>
 
-        <!-- Pagination -->
-        <div class="mt-8">
-            {{ $peralatan->links() }}
-        </div>
+                @php
+                    $testimoniList = [
+                        [
+                            'judul' => 'Proses cepat dan admin ramah',
+                            'isi' => 'Pelayanannya cepat, adminnya ramah dan bisa ngasih solusi peralatan yang pas bagi campers pemula.',
+                            'nama' => 'Rizky Pratama',
+                            'avatar' => 'https://ui-avatars.com/api/?name=Rizky+Pratama&background=e2e8f0&color=1e293b&bold=true'
+                        ],
+                        [
+                            'judul' => 'Selalu jadi langganan',
+                            'isi' => 'Tidak pernah kecewa, langganan selalu di sini karena kondisi barangnya bersih, wangi, dan terawat.',
+                            'nama' => 'Aditya Mahendra',
+                            'avatar' => 'https://ui-avatars.com/api/?name=Aditya+Mahendra&background=fde68a&color=92400e&bold=true'
+                        ],
+                        [
+                            'judul' => 'Kualitas barang bagus',
+                            'isi' => 'Harganya affordable banget di Banjarbaru dan cocok di kantong mahasiswa maupun campers pemula.',
+                            'nama' => 'Nadia Putri',
+                            'avatar' => 'https://ui-avatars.com/api/?name=Nadia+Putri&background=fecdd3&color=9f1239&bold=true'
+                        ],
+                        [
+                            'judul' => 'Tenda kokoh & anti bocor',
+                            'isi' => 'Kemarin camp pas hujan deras di Bukit Manjai, tenda Borneo-nya aman banget dan tidak rembes sama sekali.',
+                            'nama' => 'Fajar Ramadhan',
+                            'avatar' => 'https://ui-avatars.com/api/?name=Fajar+Ramadhan&background=bae6fd&color=075985&bold=true'
+                        ],
+                        [
+                            'judul' => 'Booking praktis tanpa ribet',
+                            'isi' => 'Tinggal pilih tanggal ambil dan durasi di web, barang langsung siap diambil tepat waktu.',
+                            'nama' => 'Aulia Rahman',
+                            'avatar' => 'https://ui-avatars.com/api/?name=Aulia+Rahman&background=bbf7d0&color=166534&bold=true'
+                        ],
+                    ];
+                @endphp
 
-    </main>
+                <!-- Track Full-Width dengan Efek Fade/Blur Samping Kiri & Kanan -->
+                <div class="testi-marquee-wrap py-2">
+                    <div class="testi-marquee-track">
+                        @for ($loopIdx = 0; $loopIdx < 2; $loopIdx++)
+                            @foreach ($testimoniList as $testi)
+                                <div
+                                    class="testi-card bg-white border rounded-4 p-4 mx-3 d-inline-flex flex-column justify-content-between shadow-sm">
+                                    <div>
+                                        <h6 class="fw-bold text-dark mb-2" style="font-size: 1rem;">{{ $testi['judul'] }}</h6>
+                                        <p class="text-muted mb-4"
+                                            style="font-size: 0.84rem; line-height: 1.55; white-space: normal;">
+                                            {{ $testi['isi'] }}
+                                        </p>
+                                    </div>
 
-</body>
-</html>
+                                    <div class="d-flex align-items-center justify-content-between pt-2">
+                                        <div class="d-flex align-items-center gap-3">
+                                            <img src="{{ $testi['avatar'] }}" alt="{{ $testi['nama'] }}"
+                                                class="rounded-circle object-fit-cover" style="width: 42px; height: 42px;">
+                                            <span class="fw-bold text-dark" style="font-size: 0.9rem;">{{ $testi['nama'] }}</span>
+                                        </div>
+
+                                        <!-- 5 Bintang Kuning -->
+                                        <div class="d-flex gap-1">
+                                            @for ($s = 0; $s < 5; $s++)
+                                                <i class="bi bi-star-fill" style="color: #f59e0b; font-size: 0.95rem;"></i>
+                                            @endfor
+                                        </div>
+                                    </div>
+                                </div>
+                            @endforeach
+                        @endfor
+                    </div>
+                </div>
+            </section>
+
+            <style>
+                .testi-marquee-wrap {
+                    width: 100%;
+                    overflow: hidden;
+                    position: relative;
+                    /* Efek pudar/blur halus di tepi kiri dan kanan layar */
+                    -webkit-mask-image: linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%);
+                    mask-image: linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%);
+                }
+
+                .testi-marquee-track {
+                    display: inline-flex;
+                    align-items: stretch;
+                    animation: testiScroll 35s linear infinite;
+                }
+
+                .testi-marquee-track:hover {
+                    animation-play-state: paused;
+                }
+
+                .testi-card {
+                    width: 390px;
+                    min-height: 215px;
+                    flex-shrink: 0;
+                    transition: transform 0.25s ease, border-color 0.25s ease;
+                }
+
+                .testi-card:hover {
+                    transform: translateY(-3px);
+                    border-color: #cbd5e1 !important;
+                }
+
+                @keyframes testiScroll {
+                    0% {
+                        transform: translateX(0);
+                    }
+
+                    100% {
+                        transform: translateX(-50%);
+                    }
+                }
+            </style>
+
+@endsection

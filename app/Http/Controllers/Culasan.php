@@ -3,12 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Mulasan;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class Culasan extends Controller
 {
     /**
-     * Menampilkan daftar ulasan dari customer (Read-Only).
+     * Menampilkan daftar ulasan & rating dari customer.
      */
     public function index()
     {
@@ -16,7 +16,13 @@ class Culasan extends Controller
             ->latest()
             ->get();
 
-        return view('admin.ulasan.index', compact('ulasans'));
+        // Ambil peta kode penyewaan untuk ulasan yang tertaut ke transaksi
+        $penyewaanIds = $ulasans->pluck('penyewaan_id')->filter()->unique();
+        $kodePenyewaans = $penyewaanIds->isNotEmpty()
+            ? DB::table('penyewaan')->whereIn('id', $penyewaanIds)->pluck('kode_penyewaan', 'id')
+            : collect();
+
+        return view('admin.ulasan.index', compact('ulasans', 'kodePenyewaans'));
     }
 
     /**

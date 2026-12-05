@@ -7,7 +7,7 @@
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-    <!-- CSS Khusus Cetak Invoice (Praktek 16) -->
+    <!-- CSS Khusus Cetak Invoice -->
     <style>
         @media print {
             body * {
@@ -57,7 +57,7 @@
                         <i class="bi bi-tent-fill"></i> SIPENCAMP
                     </h2>
                     <p class="text-xs text-gray-500 mt-1">Sistem Informasi Penyewaan Alat Camping</p>
-                    <p class="text-xs text-gray-500">Banjarbaru, Kalimantan Selatan</p>
+                    <p class="text-xs text-gray-500">Basecamp Banjarbaru, Kalimantan Selatan</p>
                 </div>
                 <div class="text-right">
                     <span class="text-xs uppercase tracking-widest text-gray-400 font-semibold">INVOICE PENYEWAAN</span>
@@ -66,14 +66,15 @@
                 </div>
             </div>
 
-            <!-- Info Penyewa & Info Transaksi -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8 text-sm">
+            <!-- Info Penyewa, Jadwal Sewa & Pembayaran -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8 text-sm">
                 <!-- Info Penyewa -->
                 <div class="bg-gray-50 p-4 rounded-lg border border-gray-100">
                     <h4 class="font-bold text-gray-700 uppercase text-xs tracking-wider mb-2 border-b pb-1">Informasi Penyewa</h4>
-                    <p class="font-semibold text-gray-800 text-base">{{ $penyewaan->user->nama ?? $penyewaan->user->name ?? 'Pengguna' }}</p>
-                    <p class="text-gray-600 mt-1"><i class="bi bi-envelope mr-1 text-gray-400"></i> {{ $penyewaan->user->email ?? '-' }}</p>
-                    <p class="text-gray-600"><i class="bi bi-telephone mr-1 text-gray-400"></i> {{ $penyewaan->user->no_hp ?? '-' }}</p>
+                    <p class="font-semibold text-gray-800 text-base">{{ $penyewaan->user->name ?? $penyewaan->user->nama ?? 'Pengguna' }}</p>
+                    <p class="text-gray-600 mt-1 text-xs"><i class="bi bi-envelope mr-1 text-gray-400"></i> {{ $penyewaan->user->email ?? '-' }}</p>
+                    <p class="text-gray-600 text-xs mt-0.5"><i class="bi bi-whatsapp mr-1 text-emerald-600"></i> {{ $penyewaan->user->no_hp ?? '-' }}</p>
+                    <p class="text-gray-600 text-xs mt-0.5"><i class="bi bi-geo-alt mr-1 text-gray-400"></i> {{ $penyewaan->user->alamat ?? '-' }}</p>
                 </div>
 
                 <!-- Info Tanggal & Status -->
@@ -92,18 +93,51 @@
                             <span class="text-gray-500">Status Transaksi:</span>
                             @php
                                 $badges = [
-                                    'pending'      => 'bg-amber-100 text-amber-800',
-                                    'disetujui'    => 'bg-blue-100 text-blue-800',
-                                    'disewa'       => 'bg-emerald-100 text-emerald-800',
-                                    'dikembalikan' => 'bg-gray-100 text-gray-800',
-                                    'terlambat'    => 'bg-rose-100 text-rose-800',
-                                    'dibatalkan'   => 'bg-red-100 text-red-800',
+                                    'pending'      => ['cls' => 'bg-amber-100 text-amber-800', 'lbl' => 'Disiapkan Petugas'],
+                                    'diproses'     => ['cls' => 'bg-amber-100 text-amber-800', 'lbl' => 'Disiapkan Petugas'],
+                                    'disetujui'    => ['cls' => 'bg-blue-100 text-blue-800', 'lbl' => 'Disetujui'],
+                                    'siap_diambil' => ['cls' => 'bg-teal-100 text-teal-800 border border-teal-300', 'lbl' => 'Siap Diambil'],
+                                    'disewa'       => ['cls' => 'bg-emerald-100 text-emerald-800', 'lbl' => 'Sedang Disewa'],
+                                    'dikembalikan' => ['cls' => 'bg-gray-100 text-gray-800', 'lbl' => 'Dikembalikan'],
+                                    'selesai'      => ['cls' => 'bg-gray-100 text-gray-800', 'lbl' => 'Selesai'],
+                                    'terlambat'    => ['cls' => 'bg-rose-100 text-rose-800', 'lbl' => 'Terlambat'],
+                                    'dibatalkan'   => ['cls' => 'bg-red-100 text-red-800', 'lbl' => 'Dibatalkan'],
                                 ];
+                                $st =$badges[$penyewaan->status] ?? ['cls' => 'bg-gray-100 text-gray-700', 'lbl' => ucfirst($penyewaan->status)];
                             @endphp
-                            <span class="px-3 py-0.5 text-xs font-bold rounded-full uppercase {{ $badges[$penyewaan->status] ?? 'bg-gray-100' }}">
-                                {{ $penyewaan->status }}
+                            <span class="px-2.5 py-0.5 text-xs font-bold rounded-full {{ $st['cls'] }}">
+                                {{ $st['lbl'] }}
                             </span>
                         </div>
+                    </div>
+                </div>
+
+                <!-- Info Pembayaran & Bukti Bayar -->
+                <div class="bg-gray-50 p-4 rounded-lg border border-gray-100">
+                    <h4 class="font-bold text-gray-700 uppercase text-xs tracking-wider mb-2 border-b pb-1">Info Pembayaran</h4>
+                    <div class="text-xs space-y-1.5">
+                        <div class="flex justify-between">
+                            <span class="text-gray-500">Kode Bayar:</span>
+                            <span class="font-mono font-semibold text-gray-800">{{ $pembayaran->kode_pembayaran ?? '-' }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-500">Metode:</span>
+                            <span class="font-semibold text-gray-800">{{ $pembayaran->metode_pembayaran ?? 'COD' }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-500">Status Bayar:</span>
+                            <span class="font-semibold {{ ($pembayaran->status ?? '') === 'lunas' ? 'text-emerald-600' : 'text-amber-600' }}">
+                                {{ str_replace('_', ' ', ucfirst($pembayaran->status ?? 'menunggu_verifikasi')) }}
+                            </span>
+                        </div>
+                        @if(!empty($pembayaran?->bukti_bayar))
+                            <div class="pt-2 border-t no-print">
+                                <a href="{{ asset('storage/' . $pembayaran->bukti_bayar) }}" target="_blank"
+                                   class="inline-flex items-center gap-1 text-blue-600 hover:underline font-semibold">
+                                    <i class="bi bi-image"></i> Lihat Bukti Transfer
+                                </a>
+                            </div>
+                        @endif
                     </div>
                 </div>
             </div>
@@ -122,15 +156,17 @@
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-200">
-                        @forelse($penyewaan->details as $index => $detail)
+                        @forelse($penyewaan->details as $index =>$detail)
+                            @php
+                                $namaTampil =$detail->nama_item ?? $detail->peralatan->nama_peralatan ?? $detail->paket->nama_paket ?? 'Item Sewa';
+                                $isPaket = $detail->paket_id || str_contains(strtolower($namaTampil), 'paket');
+                            @endphp
                             <tr>
                                 <td class="px-4 py-3 text-center text-gray-500">{{ $index + 1 }}</td>
-                                <td class="px-4 py-3 font-semibold text-gray-800">
-                                    {{ $detail->peralatan->nama_peralatan ?? $detail->paket->nama_paket ?? 'Item Sewa' }}
-                                </td>
+                                <td class="px-4 py-3 font-semibold text-gray-800">{{ $namaTampil }}</td>
                                 <td class="px-4 py-3 text-center">
                                     <span class="text-xs px-2 py-0.5 rounded bg-gray-100 text-gray-600 border">
-                                        {{ $detail->peralatan_id ? 'Peralatan' : 'Paket' }}
+                                        {{ $isPaket ? 'Paket' : 'Peralatan' }}
                                     </span>
                                 </td>
                                 <td class="px-4 py-3 text-right text-gray-600">
@@ -150,13 +186,13 @@
                 </table>
             </div>
 
-            <!-- Kalkulasi Biaya & Denda -->
+            <!-- Kalkulasi Biaya & Catatan / Ulasan Pelanggan -->
             <div class="flex flex-col md:flex-row justify-between items-start gap-6 border-t pt-6">
-                <!-- Catatan Transaksi -->
+                <!-- Catatan Transaksi & Rating -->
                 <div class="w-full md:w-1/2 text-xs text-gray-500">
-                    <p class="font-bold text-gray-700 mb-1">Catatan Transaksi:</p>
+                    <p class="font-bold text-gray-700 mb-1">Catatan &amp; Rating Layanan Pelanggan:</p>
                     <p class="bg-gray-50 p-3 rounded-lg border border-gray-200 text-gray-600 italic">
-                        {{ $penyewaan->catatan ?? 'Tidak ada catatan tambahan.' }}
+                        {{ $penyewaan->catatan ?: 'Tidak ada catatan tambahan.' }}
                     </p>
                 </div>
 
@@ -180,12 +216,12 @@
             <!-- Footer Signatures (Print Only) -->
             <div class="hidden print:flex justify-between items-center mt-12 pt-8 text-center text-xs text-gray-600">
                 <div>
-                    <p class="mb-12">Penyewa,</p>
-                    <p class="font-bold underline">{{ $penyewaan->user->nama ?? $penyewaan->user->name ?? 'Pengguna' }}</p>
+                    <p class="mb-12">Penyewa (Wajib Lampirkan KTP/KTM),</p>
+                    <p class="font-bold underline">{{ $penyewaan->user->name ?? $penyewaan->user->nama ?? 'Pengguna' }}</p>
                 </div>
                 <div>
-                    <p class="mb-12">Petugas Admin,</p>
-                    <p class="font-bold underline">{{ auth()->user()->nama ?? auth()->user()->name ?? 'Admin' }}</p>
+                    <p class="mb-12">Petugas Admin SipenCamp,</p>
+                    <p class="font-bold underline">{{ auth()->user()->name ?? auth()->user()->nama ?? 'Admin' }}</p>
                 </div>
             </div>
 
@@ -193,42 +229,45 @@
 
         <!-- BOTTOM ACTION BUTTONS ALUR STATUS (No Print) -->
         <div class="no-print mt-6 bg-white rounded-xl shadow-sm border border-gray-200 p-4 flex flex-wrap items-center justify-between gap-4">
-            <span class="text-sm text-gray-500 font-medium">Alur Operasional Transaksi:</span>
+            <div>
+                <span class="text-sm text-gray-700 font-semibold block">Alur Operasional Transaksi</span>
+                <span class="text-xs text-gray-400">Wajib foto penyewa beserta KTP/KTM asli sebelum status diubah ke Sedang Disewa.</span>
+            </div>
 
             <div class="flex flex-wrap items-center gap-2">
-                <!-- Status: Pending -> Setujui / Tolak -->
-                @if($penyewaan->status == 'pending')
-                    <form action="{{ route('penyewaan.status', $penyewaan->id) }}" method="POST" class="inline">
+                <!-- Status: Pending / Diproses -> Tandai Siap Diambil / Tolak -->
+                @if(in_array($penyewaan->status, ['pending', 'diproses', 'disetujui']))
+                    <form action="{{ route('penyewaan.updateStatus', $penyewaan->id) }}" method="POST" class="inline">
                         @csrf @method('PATCH')
-                        <input type="hidden" name="status" value="disetujui">
-                        <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition">
-                            <i class="bi bi-check-circle mr-1"></i> Setujui Penyewaan
+                        <input type="hidden" name="status" value="siap_diambil">
+                        <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-teal-600 rounded-lg hover:bg-teal-700 transition">
+                            <i class="bi bi-check2-circle mr-1"></i> Tandai Siap Diambil
                         </button>
                     </form>
 
-                    <form action="{{ route('penyewaan.status', $penyewaan->id) }}" method="POST" class="inline">
+                    <form action="{{ route('penyewaan.updateStatus', $penyewaan->id) }}" method="POST" class="inline">
                         @csrf @method('PATCH')
                         <input type="hidden" name="status" value="dibatalkan">
                         <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 transition">
-                            <i class="bi bi-x-circle mr-1"></i> Batalkan / Tolak
+                            <i class="bi bi-x-circle mr-1"></i> Batalkan
                         </button>
                     </form>
                 @endif
 
-                <!-- Status: Disetujui -> Serahkan Barang (jadi Disewa) -->
-                @if($penyewaan->status == 'disetujui')
-                    <form action="{{ route('penyewaan.status', $penyewaan->id) }}" method="POST" class="inline">
+                <!-- Status: Siap Diambil -> Serahkan Barang & Verifikasi KTP (jadi Disewa) -->
+                @if($penyewaan->status == 'siap_diambil')
+                    <form action="{{ route('penyewaan.updateStatus', $penyewaan->id) }}" method="POST" class="inline">
                         @csrf @method('PATCH')
                         <input type="hidden" name="status" value="disewa">
                         <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 transition">
-                            <i class="bi bi-box-arrow-right mr-1"></i> Serahkan Barang (Disewa)
+                            <i class="bi bi-person-badge mr-1"></i> Konfirmasi KTP &amp; Serahkan Barang
                         </button>
                     </form>
                 @endif
 
                 <!-- Status: Disewa / Terlambat -> Terima Kembali (jadi Dikembalikan) -->
                 @if(in_array($penyewaan->status, ['disewa', 'terlambat']))
-                    <form action="{{ route('penyewaan.status', $penyewaan->id) }}" method="POST" class="inline">
+                    <form action="{{ route('penyewaan.updateStatus', $penyewaan->id) }}" method="POST" class="inline">
                         @csrf @method('PATCH')
                         <input type="hidden" name="status" value="dikembalikan">
                         <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-gray-700 rounded-lg hover:bg-gray-800 transition">

@@ -12,32 +12,24 @@ use Illuminate\Support\Facades\Auth;
 class Ckatalog extends Controller
 {
     /**
-     * Menampilkan Halaman Utama Katalog Olshop untuk Pelanggan
+     * Halaman Beranda Pelanggan (/)
      */
     public function index(Request $request)
     {
-        // 1. Ambil daftar kategori untuk tombol filter
         $kategoriList = Mkategori::all();
 
-        // 2. Query Peralatan Eceran / Satuan dengan Relasi Kategori
-        $queryPeralatan = Mperalatan::with('kategori');
+        // Ambil 8 peralatan aktif untuk bagian "Pilihan Terbaik Minggu Ini!"
+        $pilihanTerbaik = Mperalatan::with('kategori')
+            ->where('status', 'aktif')
+            ->orderBy('id', 'asc')
+            ->take(8)
+            ->get();
 
-        // Filter berdasarkan kategori jika dipilih user
-        if ($request->filled('kategori_id')) {
-            $queryPeralatan->where('id_kategori', $request->kategori_id);
-        }
+        // Ambil paket hemat aktif
+        $pakets = Mpaket::where('status', 'aktif')
+            ->orderBy('id', 'asc')
+            ->get();
 
-        // Filter pencarian berdasarkan kata kunci
-        if ($request->filled('search')) {
-            $queryPeralatan->where('nama_peralatan', 'like', '%' . $request->search . '%');
-        }
-
-        $peralatan = $queryPeralatan->paginate(12);
-
-        // 3. Ambil Paket Sewa Hemat yang statusnya Aktif
-        $pakets = Mpaket::where('status', 'aktif')->get();
-
-        // 4. Ambil Rekomendasi AI jika User sudah login
         $rekomendasiAI = null;
         if (Auth::check()) {
             $rekomendasiAI = MrekomendasiPaket::with('paket')
@@ -47,24 +39,46 @@ class Ckatalog extends Controller
                 ->get();
         }
 
-        return view('user.katalog.index', compact('peralatan', 'pakets', 'kategoriList', 'rekomendasiAI'));
+        return view('user.katalog.index', compact('pilihanTerbaik', 'pakets', 'kategoriList', 'rekomendasiAI'));
     }
 
-    /**
-     * Detail Peralatan Satuan
-     */
+    public function products(Request $request)
+    {
+        if ($request->has('tgl_ambil')) {
+            session([
+                'tgl_ambil' => $request->tgl_ambil,
+                'durasi' => $request->durasi ?? 2,
+                'tgl_kembali' => $request->tgl_kembali,
+            ]);
+        }
+
+        $kategoriList = Mkategori::orderBy('id', 'asc')->get();
+
+        $peralatanList = Mperalatan::with('kategori')
+            ->where('status', 'aktif')
+            ->orderBy('kategori_id', 'asc')
+            ->orderBy('id', 'asc')
+            ->get();
+
+        $paketList = Mpaket::where('status', 'aktif')
+            ->orderBy('id', 'asc')
+            ->get();
+
+        $search = $request->input('search', '');
+        $kategori = $request->input('kategori', '');
+
+        return view('user.katalog.products', compact('kategoriList', 'peralatanList', 'paketList', 'search', 'kategori'));
+    }
+
     public function detailAlat($id)
     {
         $item = Mperalatan::with('kategori')->findOrFail($id);
         return view('user.katalog.detail_alat', compact('item'));
     }
 
-    /**
-     * Detail Paket Sewa Hemat
-     */
     public function detailPaket($id)
     {
-        $paket = Mpaket::findOrFail($id);
+        $paket = Mpaket::with('items.peralatan')->findOrFail($id);
         return view('user.katalog.detail_paket', compact('paket'));
     }
 }

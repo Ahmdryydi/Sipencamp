@@ -80,8 +80,8 @@
             <!-- Grafik Kategori Terlaris (1 Kolom) -->
             <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
                 <div class="mb-4">
-                    <h3 class="text-base font-bold text-gray-800">Kategori Paling Sering Disewa</h3>
-                    <p class="text-xs text-gray-400">Proporsi persewaan berdasarkan kategori</p>
+                    <h3 class="text-base font-bold text-gray-800">Kategori / Item Paling Sering Disewa</h3>
+                    <p class="text-xs text-gray-400">Proporsi persewaan berdasarkan data transaksi</p>
                 </div>
                 <div class="h-64 flex justify-center items-center">
                     <canvas id="categoryChart"></canvas>
@@ -94,7 +94,7 @@
         <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
             <div class="p-4 border-b flex justify-between items-center">
                 <h3 class="text-base font-bold text-gray-800">Penyewaan Terbaru</h3>
-                <a href="{{ route('laporan.index') }}" class="text-xs text-emerald-600 font-semibold hover:underline">Lihat Semua Transaksi &rarr;</a>
+                <a href="{{ route('penyewaan.index') }}" class="text-xs text-emerald-600 font-semibold hover:underline">Kelola Semua Penyewaan &rarr;</a>
             </div>
 
             <div class="overflow-x-auto">
@@ -102,47 +102,49 @@
                     <thead class="bg-gray-50 text-xs text-gray-500 uppercase tracking-wider border-b">
                         <tr>
                             <th class="px-4 py-3 text-center w-12">No</th>
-                            <th class="px-4 py-3">Kode TRX</th>
+                            <th class="px-4 py-3">Kode Penyewaan</th>
                             <th class="px-4 py-3">Pelanggan</th>
-                            <th class="px-4 py-3 text-center">Tanggal Sewa</th>
+                            <th class="px-4 py-3 text-center">Tanggal Pesan</th>
                             <th class="px-4 py-3 text-center">Status</th>
                             <th class="px-4 py-3 text-right">Total Biaya</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-200">
                         @forelse ($penyewaanTerbaru as $index => $item)
+                            @php
+                                $statusMap = [
+                                    'pending'      => ['cls' => 'bg-amber-50 text-amber-700 border-amber-200', 'lbl' => 'Disiapkan Petugas'],
+                                    'diproses'     => ['cls' => 'bg-amber-50 text-amber-700 border-amber-200', 'lbl' => 'Disiapkan Petugas'],
+                                    'disetujui'    => ['cls' => 'bg-blue-50 text-blue-700 border-blue-200', 'lbl' => 'Disetujui'],
+                                    'siap_diambil' => ['cls' => 'bg-teal-50 text-teal-700 border-teal-200', 'lbl' => 'Siap Diambil'],
+                                    'disewa'       => ['cls' => 'bg-emerald-50 text-emerald-700 border-emerald-200', 'lbl' => 'Sedang Disewa'],
+                                    'dikembalikan' => ['cls' => 'bg-gray-50 text-gray-700 border-gray-200', 'lbl' => 'Dikembalikan'],
+                                    'selesai'      => ['cls' => 'bg-gray-50 text-gray-700 border-gray-200', 'lbl' => 'Selesai'],
+                                    'terlambat'    => ['cls' => 'bg-rose-50 text-rose-700 border-rose-200', 'lbl' => 'Terlambat'],
+                                    'dibatalkan'   => ['cls' => 'bg-red-50 text-red-700 border-red-200', 'lbl' => 'Dibatalkan'],
+                                ];
+                                $stBadge = $statusMap[$item->status] ?? ['cls' => 'bg-gray-50 text-gray-700 border-gray-200', 'lbl' => ucfirst($item->status ?? 'Pending')];
+                            @endphp
                             <tr class="hover:bg-gray-50/50 transition">
                                 <td class="px-4 py-3 text-center text-gray-500">{{ $index + 1 }}</td>
                                 <td class="px-4 py-3 font-mono font-semibold text-emerald-700">
-                                    TRX-{{ str_pad($item->id, 5, '0', STR_PAD_LEFT) }}
+                                    <a href="{{ route('penyewaan.show', $item->id) }}" class="hover:underline">
+                                        {{ $item->kode_penyewaan ?? ('TRX-' . str_pad($item->id, 5, '0', STR_PAD_LEFT)) }}
+                                    </a>
                                 </td>
                                 <td class="px-4 py-3 font-medium text-gray-800">
-                                    {{ $item->user->nama ?? $item->user->name ?? 'Customer #' . $item->user_id }}
+                                    {{ $item->user->name ?? $item->user->nama ?? 'Customer #' . $item->user_id }}
                                 </td>
                                 <td class="px-4 py-3 text-center text-xs text-gray-500">
                                     {{ \Carbon\Carbon::parse($item->created_at)->format('d M Y, H:i') }}
                                 </td>
                                 <td class="px-4 py-3 text-center">
-                                    @if ($item->status === 'Dipinjam')
-                                        <span class="px-2.5 py-1 text-xs font-semibold rounded-md bg-blue-50 text-blue-700 border border-blue-200">
-                                            Dipinjam
-                                        </span>
-                                    @elseif ($item->status === 'Selesai')
-                                        <span class="px-2.5 py-1 text-xs font-semibold rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                            Selesai
-                                        </span>
-                                    @elseif ($item->status === 'Disetujui')
-                                        <span class="px-2.5 py-1 text-xs font-semibold rounded-md bg-purple-50 text-purple-700 border border-purple-200">
-                                            Disetujui
-                                        </span>
-                                    @else
-                                        <span class="px-2.5 py-1 text-xs font-semibold rounded-md bg-amber-50 text-amber-700 border border-amber-200">
-                                            {{ $item->status ?? 'Menunggu' }}
-                                        </span>
-                                    @endif
+                                    <span class="px-2.5 py-1 text-xs font-semibold rounded-md border {{ $stBadge['cls'] }}">
+                                        {{ $stBadge['lbl'] }}
+                                    </span>
                                 </td>
                                 <td class="px-4 py-3 text-right font-semibold text-gray-800">
-                                    Rp {{ number_format($item->total_harga ?? $item->total_biaya ?? 0, 0, ',', '.') }}
+                                    Rp {{ number_format($item->total_biaya ?? $item->total_harga ?? 0, 0, ',', '.') }}
                                 </td>
                             </tr>
                         @empty
@@ -157,7 +159,7 @@
 
     </div>
 
-    <!-- INIALISASI CHART.JS -->
+    <!-- INISIALISASI CHART.JS -->
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             

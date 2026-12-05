@@ -15,6 +15,7 @@ class MpenyewaanDetail extends Model
         'penyewaan_id',
         'peralatan_id',
         'paket_id',
+        'nama_item',
         'jumlah',
         'harga_satuan',
         'subtotal',
