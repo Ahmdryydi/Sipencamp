@@ -28,7 +28,7 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
 
-<body class="bg-white">
+<body class="d-flex flex-column min-vh-100 m-0" style="background-color: #050505;">
 
     <!-- SPINNER LOADING GLOBAL SUPER CEPAT -->
     <div id="sipenPageLoader"
@@ -61,16 +61,13 @@
         }
 
         document.addEventListener('DOMContentLoaded', function () {
-            // Hilangkan spinner dalam 80ms setelah halaman selesai dimuat
             setTimeout(sembunyikanLoader, 80);
 
-            // Munculkan spinner otomatis setiap kali klik link pindah halaman/tab
             document.querySelectorAll('a[href]').forEach(link => {
                 link.addEventListener('click', function (e) {
                     const href = this.getAttribute('href');
                     const target = this.getAttribute('target');
 
-                    // Abaikan link kosong, anchor (#footer-kontak), dropdown, atau tab baru
                     if (
                         !href ||
                         href.startsWith('#') ||
@@ -87,7 +84,6 @@
             });
         });
 
-        // Hilangkan spinner jika user menekan tombol Back di browser
         window.addEventListener('pageshow', function (event) {
             if (event.persisted) {
                 sembunyikanLoader();
@@ -98,8 +94,8 @@
     <!-- Header Pelanggan -->
     @include('partials.customer_header')
 
-    <!-- Konten Utama -->
-    <main class="bg-white">
+    <!-- Konten Utama (flex-grow-1 dorong footer ke paling bawah) -->
+    <main class="bg-white flex-grow-1">
         @yield('content')
     </main>
 
@@ -192,6 +188,44 @@
             #aiDrawer.offcanvas-end {
                 width: 100vw !important;
                 height: 100dvh !important;
+            }
+        }
+
+        /* Perkecil SweetAlert2 Toast agar ramping & tidak menutupi layar HP */
+        .sipen-toast-popup {
+            padding: 8px 12px !important;
+            border-radius: 10px !important;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12) !important;
+        }
+
+        .sipen-toast-title {
+            font-size: 0.82rem !important;
+            line-height: 1.3 !important;
+            margin: 0 0 0 8px !important;
+        }
+
+        @media (max-width: 767.98px) {
+            .swal2-container.swal2-top-end {
+                padding: 8px !important;
+                width: auto !important;
+                max-width: 270px !important;
+            }
+
+            .sipen-toast-popup {
+                padding: 6px 10px !important;
+                min-height: auto !important;
+            }
+
+            .sipen-toast-title {
+                font-size: 0.72rem !important;
+                font-weight: 600 !important;
+            }
+
+            .sipen-toast-icon {
+                width: 1.4em !important;
+                height: 1.4em !important;
+                margin: 0 !important;
+                font-size: 0.65rem !important;
             }
         }
     </style>
@@ -400,8 +434,13 @@
                                     icon: 'success',
                                     title: data.message,
                                     showConfirmButton: false,
-                                    timer: 2000,
-                                    timerProgressBar: true
+                                    timer: 1800,
+                                    timerProgressBar: true,
+                                    customClass: {
+                                        popup: 'sipen-toast-popup',
+                                        title: 'sipen-toast-title',
+                                        icon: 'sipen-toast-icon'
+                                    }
                                 });
                             }
                         })
