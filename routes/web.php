@@ -1,7 +1,7 @@
 <?php
 
 use App\Http\Controllers\CAiChat;
-use App\Http\Controllers\Cauth;
+use App\Http\Controllers\CAuth;
 use App\Http\Controllers\Cdashboard;
 use App\Http\Controllers\Ckatalog;
 use App\Http\Controllers\Ckategori;
@@ -13,18 +13,16 @@ use App\Http\Controllers\Cpenyewaan;
 use App\Http\Controllers\Cperalatan;
 use App\Http\Controllers\Culasan;
 use App\Http\Controllers\Cuser;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 // ==========================================
 // 1. MODUL AUTENTIKASI (LOGIN / REGISTER / LOGOUT)
 // ==========================================
-Route::get('/login', [Cauth::class, 'index'])->name('login');
-Route::post('/login', [Cauth::class, 'authenticate'])->name('login.proses');
-Route::get('/register', [Cauth::class, 'showRegister'])->name('register');
-Route::post('/register', [Cauth::class, 'register'])->name('register.proses');
-Route::post('/logout', [Cauth::class, 'logout'])->name('logout');
+Route::get('/login', [CAuth::class, 'index'])->name('login');
+Route::post('/login', [CAuth::class, 'authenticate'])->name('login.proses');
+Route::get('/register', [CAuth::class, 'showRegister'])->name('register');
+Route::post('/register', [CAuth::class, 'register'])->name('register.proses');
+Route::post('/logout', [CAuth::class, 'logout'])->name('logout');
 
 // ==========================================
 // 2. MODUL PELANGGAN / USER (FRONTEND)
@@ -72,7 +70,6 @@ Route::middleware(['auth:admin'])->group(function () {
 
     Route::get('/penyewaan', [Cpenyewaan::class, 'index'])->name('penyewaan.index');
     Route::get('/penyewaan/{id}', [Cpenyewaan::class, 'show'])->name('penyewaan.show');
-    Route::patch('/penyewaan/{id}/status', [Cpenyewaan::class, 'updateStatus'])->name('penyewaan.status');
     Route::patch('/penyewaan/{id}/status', [Cpenyewaan::class, 'updateStatus'])->name('penyewaan.status');
     Route::patch('/penyewaan/{id}/update-status', [Cpenyewaan::class, 'updateStatus'])->name('penyewaan.updateStatus');
 
