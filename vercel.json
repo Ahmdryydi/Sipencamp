@@ -12,8 +12,12 @@
             "dest": "/public/build/$1"
         },
         {
-            "src": "/(css|js|images|storage|assets|img)/(.*)",
+            "src": "/(hopewell|css|js|images|storage|assets|img|uploads|admin|plugins|vendor)/(.*)",
             "dest": "/public/$1/$2"
+        },
+        {
+            "src": "/(.*\\.(css|js|png|jpg|jpeg|gif|svg|ico|webp|woff|woff2|ttf|eot|map))$",
+            "dest": "/public/$1"
         },
         {
             "src": "/(.*)",
