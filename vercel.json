@@ -8,8 +8,15 @@
     },
     "routes": [
         {
-            "src": "/(css|js|images|storage|build)/(.*)",
+            "src": "/build/(.*)",
+            "dest": "/public/build/$1"
+        },
+        {
+            "src": "/(css|js|images|storage|assets|img)/(.*)",
             "dest": "/public/$1/$2"
+        },
+        {
+            "handle": "filesystem"
         },
         {
             "src": "/(.*)",
@@ -29,4 +36,4 @@
         "LOG_CHANNEL": "stderr",
         "SESSION_DRIVER": "cookie"
     }
-}   
+}
